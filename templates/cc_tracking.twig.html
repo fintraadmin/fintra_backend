@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" style="--c1:{{ brand.brand_color }};--c2:{{ brand.brand_color2 }};--c1-rgb:{{ brand.brand_color_rgb|default('79,70,229') }};">
+<html lang="en" style="--c1:{{ brand.brand_color }};--c2:{{ brand.brand_color2 }};--c1-rgb:{{ brand.brand_color_rgb|default('79,70,229') }};--c1-light:rgba({{ brand.brand_color_rgb|default('79,70,229') }},0.10);--c1-mid:rgba({{ brand.brand_color_rgb|default('79,70,229') }},0.20);">
 <head>
     <!-- Google Tag Manager -->
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
-    <link rel="stylesheet" href="/assets/css/cc-tracking.css">
+    <link rel="stylesheet" href="/assets/css/cc_tracking.css">
 </head>
 <body>
 
@@ -58,6 +58,29 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <p>Track all your credit card applications in one place</p>
         </div>
         <div class="tr-stats">
+            {# ── Earning stats first ── #}
+            {% set total_earn    = earnings.earned + earnings.potential %}
+            {% set earned_pct    = total_earn > 0 ? ((earnings.earned    / total_earn) * 100)|round : 0 %}
+            {% set potential_pct = total_earn > 0 ? ((earnings.potential / total_earn) * 100)|round : 0 %}
+
+            <div class="tr-stat earn-stat earn-stat-earned"
+                 role="button" tabindex="0"
+                 onclick="filterByStatus('approved')"
+                 title="Click to view approved applications">
+                <div class="tr-stat-n">₹{{ earnings.earned|number_format(0, '.', ',') }}</div>
+                <div class="tr-stat-l">Earned</div>
+                <div class="earn-bar-track"><div class="earn-bar-fill fill-earned" style="width:{{ earned_pct }}%"></div></div>
+            </div>
+
+            <div class="tr-stat earn-stat earn-stat-potential"
+                 role="button" tabindex="0"
+                 onclick="filterByStatus('progress')"
+                 title="Click to view in-progress applications">
+                <div class="tr-stat-n">₹{{ earnings.potential|number_format(0, '.', ',') }}</div>
+                <div class="tr-stat-l">Potential</div>
+                <div class="earn-bar-track"><div class="earn-bar-fill fill-potential" style="width:{{ potential_pct }}%"></div></div>
+            </div>
+
             <div class="tr-stat">
                 <div class="tr-stat-n">{{ counts.total }}</div>
                 <div class="tr-stat-l">Total</div>
@@ -108,6 +131,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <span class="f-count">{{ counts.progress }}</span>
         </button>
         {% endif %}
+        {% if counts.kyc_pending > 0 %}
+        <button class="tr-filter-btn" data-filter="kyc_pending" role="tab" aria-selected="false">
+            <span class="f-dot dot-kyc_pending"></span>
+            KYC Pending
+            <span class="f-count">{{ counts.kyc_pending }}</span>
+        </button>
+        {% endif %}
         {% if counts.approved > 0 %}
         <button class="tr-filter-btn" data-filter="approved" role="tab" aria-selected="false">
             <span class="f-dot dot-approved"></span>
@@ -124,6 +154,41 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         {% endif %}
     </div>
 </div>
+
+{# ════════════════════════════════════════════
+   KYC PENDING WIDGET
+════════════════════════════════════════════ #}
+{% if kyc_leads|length > 0 %}
+<div class="kyc-widget">
+    <div class="kyc-widget-inner">
+        <div class="kyc-widget-header">
+            <div class="kyc-widget-title">
+                <div class="kyc-widget-icon">⚠</div>
+                <div class="kyc-widget-text">
+                    <h3>KYC Pending — Unlock your earnings</h3>
+                    <p>These leads are almost there. Complete KYC to unlock commission.</p>
+                </div>
+            </div>
+            <div class="kyc-widget-amount">
+                ₹{{ kyc_total_commission|number_format(0, '.', ',') }}
+                <span>Commission locked</span>
+            </div>
+        </div>
+        <div class="kyc-widget-leads">
+            {% for lead in kyc_leads %}
+            <div class="kyc-lead">
+                <div class="kyc-lead-info">
+                    <div class="kyc-lead-name">{{ lead.name }}</div>
+                    <div class="kyc-lead-card">{{ lead.card_name }}</div>
+                </div>
+                <div class="kyc-lead-commission">₹{{ lead.commission|number_format(0, '.', ',') }}</div>
+                <a class="kyc-lead-cta" href="{{ lead.wa_link }}" target="_blank" rel="noopener">Complete KYC →</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
 
 {# ════════════════════════════════════════════
    APPLICATION CARDS GRID
@@ -179,19 +244,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     <div class="tl-heading">Application Journey</div>
                     <div class="tl-steps">
 
-                        {# Step 0 – Submitted #}
+                        {# Step 0 – New #}
                         <div class="tl-step {% if step > 0 %}done{% elseif step == 0 %}current{% endif %}">
                             <div class="tl-dot"></div>
-                            <div class="tl-step-name">Submitted</div>
+                            <div class="tl-step-name">New</div>
                         </div>
 
-                        {# Step 1 – Under Review #}
+                        {# Step 1 – In Progress #}
                         <div class="tl-step {% if step > 1 %}done{% elseif step == 1 and not app.is_rejected %}current{% elseif step == 1 and app.is_rejected %}done{% endif %}">
                             <div class="tl-dot"></div>
-                            <div class="tl-step-name">Under Review</div>
+                            <div class="tl-step-name">In Progress</div>
                         </div>
 
-                        {# Step 2 – Approved or Rejected #}
+                        {# Step 2 – KYC Pending or Rejected #}
                         {% if app.is_rejected %}
                         <div class="tl-step rejected">
                             <div class="tl-dot"></div>
@@ -200,15 +265,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         {% else %}
                         <div class="tl-step {% if step > 2 %}done{% elseif step == 2 %}current{% endif %}">
                             <div class="tl-dot"></div>
-                            <div class="tl-step-name">Approved</div>
+                            <div class="tl-step-name">KYC Pending</div>
                         </div>
                         {% endif %}
 
-                        {# Step 3 – Dispatched (only shown for non-rejected) #}
+                        {# Step 3 – Approved (only for non-rejected) #}
                         {% if not app.is_rejected %}
-                        <div class="tl-step {% if step > 3 %}done{% elseif step == 3 %}current{% endif %}">
+                        <div class="tl-step {% if step == 3 %}current{% endif %}">
                             <div class="tl-dot"></div>
-                            <div class="tl-step-name">Dispatched</div>
+                            <div class="tl-step-name">Approved</div>
                         </div>
                         {% endif %}
 
@@ -220,6 +285,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 <div class="app-comment {% if app.is_rejected %}rejected-comment{% endif %}">
                     {{ app.comments }}
                 </div>
+                {% endif %}
+
+                {# ── Commission ── #}
+                {% if app.commission is defined %}
+                <div class="app-commission {% if app.class == 'approved' %}earned{% endif %}">
+                    <span class="app-commission-label">
+                        {%- if app.class == 'approved' %}Commission earned{% else %}Commission on approval{% endif -%}
+                    </span>
+                    <span class="app-commission-value">₹{{ app.commission|number_format(0, '.', ',') }}</span>
+                </div>
+                {% endif %}
+
+                {# ── CTA button ── #}
+                {% if app.wa_link is defined and app.wa_link != '#' %}
+                <a class="app-cta-btn {% if app.class == 'approved' %}cta-earned{% elseif app.class == 'rejected' %}cta-rejected{% endif %}"
+                   href="{{ app.wa_link }}" target="_blank" rel="noopener">
+                    {%- if app.class == 'approved' or app.class == 'rejected' -%}
+                        Follow Up →
+                    {%- else -%}
+                        Unlock ₹{{ app.commission|number_format(0, '.', ',') }} →
+                    {%- endif -%}
+                </a>
                 {% endif %}
 
             </div>
@@ -280,6 +367,43 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             img.style.display = 'none';
             var fb = img.nextElementSibling;
             if (fb) fb.style.display = 'flex';
+        });
+    });
+
+    /* ── Earning stat click → filter (toggle) ── */
+    var activeEarnChip = null;
+
+    window.filterByStatus = function (status) {
+        var chip = document.querySelector('.earn-stat[onclick*="' + status + '"]');
+
+        if (activeEarnChip === chip) {
+            activeEarnChip.classList.remove('chip-active');
+            activeEarnChip = null;
+            var allBtn = document.querySelector('.tr-filter-btn[data-filter="all"]');
+            if (allBtn) allBtn.click();
+        } else {
+            document.querySelectorAll('.earn-stat').forEach(function (c) { c.classList.remove('chip-active'); });
+            if (chip) chip.classList.add('chip-active');
+            activeEarnChip = chip;
+            var btn = document.querySelector('.tr-filter-btn[data-filter="' + status + '"]');
+            if (btn) btn.click();
+            var grid = document.getElementById('appGrid');
+            if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+
+    // Clear chip if user clicks a filter tab manually
+    document.querySelectorAll('.tr-filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (!activeEarnChip) return;
+            var m = (activeEarnChip.getAttribute('onclick')||'').match(/'(\w+)'/);
+            if (m && m[1] !== btn.getAttribute('data-filter')) { activeEarnChip.classList.remove('chip-active'); activeEarnChip = null; }
+        });
+    });
+
+    document.querySelectorAll('.earn-stat').forEach(function (el) {
+        el.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
         });
     });
 

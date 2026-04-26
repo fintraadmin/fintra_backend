@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" style="--c1:{{ brand.brand_color }};--c2:{{ brand.brand_color2 }};--c1-rgb:{{ brand.brand_color_rgb|default('79,70,229') }};--c1-light:rgba({{ brand.brand_color_rgb|default('79,70,229') }},0.10);--c1-mid:rgba({{ brand.brand_color_rgb|default('79,70,229') }},0.20);">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applications – {{ brand.brand_name }} Admin</title>
+    {% if brand.favicon_url %}<link rel="icon" href="{{ brand.favicon_url }}">{% endif %}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+    <link rel="stylesheet" href="/assets/css/cc-admin.css">
+
+    <script>
+    /* ── DataTables kill-switch ─────────────────────────────────────────────
+       baselayout.twig.html on this server loads jQuery + DataTables and calls
+       $(document).ready(function(){ $('#myTable').DataTable(...) })
+       Even though our table id is NOT myTable, DataTables can still interfere.
+       We intercept jQuery as it is assigned to window and patch $.fn.DataTable
+       so it is a no-op for our specific table id.                           */
+    (function () {
+        var TABLE_ID = 'cc-admin-table';
+        function patch(jq) {
+            if (!jq || !jq.fn || jq.__ccpatched) return;
+            jq.__ccpatched = true;
+            var _dt  = jq.fn.DataTable;
+            var noop = function () { return this; };
+            jq.fn.DataTable = jq.fn.dataTable = function (o) {
+                try {
+                    if (this[0] && this[0].id === TABLE_ID) return noop.call(this);
+                    if (this.is && this.is('#' + TABLE_ID)) return noop.call(this);
+                } catch(e) {}
+                return _dt ? _dt.call(this, o) : this;
+            };
+        }
+        ['jQuery','$'].forEach(function(k){
+            var v;
+            try {
+                Object.defineProperty(window, k, {
+                    configurable:true, enumerable:true,
+                    get:function(){ return v; },
+                    set:function(x){ v=x; patch(x); }
+                });
+            } catch(e){}
+        });
+        if (window.jQuery) patch(window.jQuery);
+        if (window.$)      patch(window.$);
+    })();
+    </script>
+</head>
+<body>
+
+<header class="ad-header">
+    <nav class="ad-nav">
+        <div class="ad-logo">
+            <div class="ad-logomark">
+                {% if brand.logo_url %}
+                    <img src="{{ brand.logo_url }}" alt="{{ brand.brand_name }}">
+                {% else %}
+                    {{ brand.brand_short }}
+                {% endif %}
+            </div>
+            <span class="ad-logotext">
+                {{- brand.brand_name|slice(0, brand.brand_name|length - 3) -}}<span>{{ brand.brand_name|slice(-3) }}</span>
+            </span>
+            <span class="ad-admin-badge">Admin</span>
+        </div>
+        <div class="ad-nav-right">
+            <span class="ad-nav-meta">{{ cid }} · All Applications</span>
+            <a class="ad-nav-link" href="cc_tracking?cid={{ cid }}&aid={{ aid }}">Agent View →</a>
+        </div>
+    </nav>
+</header>
+
+<div class="ad-hero">
+    <div class="ad-hero-inner">
+        <div class="ad-hero-left">
+            <h1>Credit Card Applications</h1>
+            <p>All leads captured under <strong>{{ cid }}</strong></p>
+        </div>
+        <div class="ad-stats">
+            {# ── Earning stats first ── #}
+            {% set total_earn = earnings.earned + earnings.potential %}
+            {% set earned_pct    = total_earn > 0 ? ((earnings.earned    / total_earn) * 100)|round : 0 %}
+            {% set potential_pct = total_earn > 0 ? ((earnings.potential / total_earn) * 100)|round : 0 %}
+
+            <div class="ad-stat earn-stat earn-stat-earned"
+                 role="button" tabindex="0"
+                 onclick="filterByStatus('approved')"
+                 title="Click to view approved applications">
+                <div class="ad-stat-n">₹{{ earnings.earned|number_format(0, '.', ',') }}</div>
+                <div class="ad-stat-l">Earned</div>
+                <div class="earn-bar-track"><div class="earn-bar-fill fill-earned" style="width:{{ earned_pct }}%"></div></div>
+            </div>
+
+            <div class="ad-stat earn-stat earn-stat-potential"
+                 role="button" tabindex="0"
+                 onclick="filterByStatus('progress')"
+                 title="Click to view in-progress applications">
+                <div class="ad-stat-n">₹{{ earnings.potential|number_format(0, '.', ',') }}</div>
+                <div class="ad-stat-l">Potential</div>
+                <div class="earn-bar-track"><div class="earn-bar-fill fill-potential" style="width:{{ potential_pct }}%"></div></div>
+            </div>
+
+            <div class="ad-stat">
+                <div class="ad-stat-n">{{ counts.total }}</div>
+                <div class="ad-stat-l">Total</div>
+            </div>
+            {% if counts.approved > 0 %}
+            <div class="ad-stat approved">
+                <div class="ad-stat-n">{{ counts.approved }}</div>
+                <div class="ad-stat-l">Approved</div>
+            </div>
+            {% endif %}
+            {% if counts.new + counts.progress > 0 %}
+            <div class="ad-stat pending">
+                <div class="ad-stat-n">{{ counts.new + counts.progress }}</div>
+                <div class="ad-stat-l">Pending</div>
+            </div>
+            {% endif %}
+            {% if counts.rejected > 0 %}
+            <div class="ad-stat rejected">
+                <div class="ad-stat-n">{{ counts.rejected }}</div>
+                <div class="ad-stat-l">Rejected</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="ad-toolbar">
+    <div class="ad-search">
+        <span class="ad-search-icon">⌕</span>
+        <input class="ad-search-input" type="text" id="searchInput"
+               placeholder="Search by name, phone, email, card…" autocomplete="off">
+    </div>
+    <select class="ad-filter-select" id="statusFilter">
+        <option value="">All Statuses</option>
+        <option value="new">New</option>
+        <option value="progress">In Progress</option>
+        <option value="kyc_pending">KYC Pending</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+        <option value="dispatched">Dispatched</option>
+    </select>
+    <button class="ad-csv-btn" id="csvBtn" type="button">⬇ Export CSV</button>
+    <span class="ad-row-count" id="rowCount"></span>
+</div>
+
+<div class="ad-table-wrap">
+    <div class="ad-table-card">
+        <table class="ad-table" id="cc-admin-table">
+            <thead>
+                <tr>
+                    <th data-col="0">Agent ID</th>
+                    <th data-col="1">Name</th>
+                    <th data-col="2">Phone</th>
+                    <th data-col="3">Email</th>
+                    <th data-col="4">Pincode</th>
+                    <th data-col="5">Card</th>
+                    <th data-col="6">Status</th>
+                    <th data-col="7">Commission</th>
+                    <th data-col="8">Comment</th>
+                    <th data-col="9">Date ↓</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                {% if applications|length == 0 %}
+                <tr>
+                    <td colspan="10" style="text-align:center;padding:2.5rem;color:#9ca3af;font-size:13px;">
+                        No applications found for <strong>{{ cid }}</strong>.
+                    </td>
+                </tr>
+                {% else %}
+                    {% for app in applications %}
+                    <tr data-status="{{ app.status_class }}"
+                        data-search="{{ (app.agentid ~ ' ' ~ app.name ~ ' ' ~ app.phone ~ ' ' ~ app.email ~ ' ' ~ app.pincode ~ ' ' ~ app.card_name ~ ' ' ~ app.productid)|lower }}">
+                        <td><span class="ad-agent-id">{{ app.agentid }}</span></td>
+                        <td class="ad-name">{{ app.name }}</td>
+                        <td>{{ app.phone }}</td>
+                        <td class="ad-email">{{ app.email }}</td>
+                        <td>{{ app.pincode }}</td>
+                        <td><span class="ad-card-pill" title="{{ app.card_name }}">{{ app.card_name }}</span></td>
+                        <td><span class="ad-status s-{{ app.status_class }}">{{ app.status_label }}</span></td>
+                        <td class="ad-commission-cell {% if app.status_class == 'approved' %}earned{% endif %}">
+                            {%- if app.status_class == 'rejected' -%}
+                                —
+                            {%- else -%}
+                                ₹{{ app.commission|number_format(0, '.', ',') }}
+                            {%- endif -%}
+                        </td>
+                        <td class="ad-comment-cell" title="{{ app.comments }}">{{ app.comments ?: '—' }}</td>
+                        <td class="ad-date-cell">{{ app.created }}</td>
+                    </tr>
+                    {% endfor %}
+                {% endif %}
+            </tbody>
+        </table>
+        <div class="ad-pagination">
+            <span class="ad-page-info" id="pageInfo"></span>
+            <div class="ad-page-btns" id="pageBtns"></div>
+        </div>
+    </div>
+</div>
+
+<footer class="ad-footer">{{ brand.footer_text }}</footer>
+
+<script>
+/* Runs immediately — no DOMContentLoaded needed because this script is
+   at the bottom of <body> so the table is already in the DOM.           */
+(function () {
+    var PAGE_SIZE = 20;
+    var curPage   = 1;
+    var sortAsc   = false;
+    var sortColIdx = 8;
+
+    var tbody   = document.getElementById('tableBody');
+    var allRows = Array.prototype.slice.call(tbody.querySelectorAll('tr[data-status]'));
+    var visible = allRows.slice();
+
+    /* ── MutationObserver: restore rows if anything wipes tbody ── */
+    if (window.MutationObserver && allRows.length > 0) {
+        var obs = new MutationObserver(function () {
+            if (tbody.children.length === 0) {
+                obs.disconnect();
+                allRows.forEach(function (tr) { tbody.appendChild(tr); });
+                render();
+                setTimeout(function () { obs.observe(tbody, {childList:true}); }, 600);
+            }
+        });
+        obs.observe(tbody, {childList: true});
+    }
+
+    function updateCount() {
+        var el = document.getElementById('rowCount');
+        if (el) el.textContent = visible.length + ' of ' + allRows.length + ' applications';
+    }
+
+    function render() {
+        var start = (curPage - 1) * PAGE_SIZE;
+        var end   = start + PAGE_SIZE;
+        allRows.forEach(function (tr) { tr.style.display = 'none'; });
+        visible.forEach(function (tr, i) {
+            if (i >= start && i < end) tr.style.display = '';
+        });
+        renderPagination();
+    }
+
+    function renderPagination() {
+        var total  = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+        var infoEl = document.getElementById('pageInfo');
+        var btnsEl = document.getElementById('pageBtns');
+        if (infoEl) infoEl.textContent = 'Page ' + curPage + ' of ' + total;
+        if (!btnsEl) return;
+        var html = '', s = Math.max(1, curPage-2), e = Math.min(total, curPage+2);
+        if (curPage > 1) html += '<button class="ad-page-btn" data-p="'+(curPage-1)+'">← Prev</button>';
+        for (var i=s;i<=e;i++) html += '<button class="ad-page-btn'+(i===curPage?' active':'')+'" data-p="'+i+'">'+i+'</button>';
+        if (curPage < total) html += '<button class="ad-page-btn" data-p="'+(curPage+1)+'">Next →</button>';
+        btnsEl.innerHTML = html;
+    }
+
+    function applyFilter() {
+        var q  = (document.getElementById('searchInput').value||'').trim().toLowerCase();
+        var sf = document.getElementById('statusFilter').value;
+        visible = allRows.filter(function (tr) {
+            var mQ  = !q  || (tr.getAttribute('data-search')||'').indexOf(q) !== -1;
+            var mSt = !sf || tr.getAttribute('data-status') === sf;
+            return mQ && mSt;
+        });
+        updateCount();
+        curPage = 1;
+        render();
+    }
+
+    function applySort(idx) {
+        if (sortColIdx === idx) { sortAsc = !sortAsc; } else { sortColIdx = idx; sortAsc = false; }
+        /* Reset all headers */
+        document.querySelectorAll('#cc-admin-table th').forEach(function (th) {
+            var t = th.textContent.replace(/ [↑↓]$/,'');
+            th.textContent = parseInt(th.getAttribute('data-col'),10) === idx
+                ? t + (sortAsc ? ' ↑' : ' ↓') : t;
+        });
+        var dir = sortAsc ? 1 : -1;
+        visible.sort(function (a, b) {
+            var av = (a.cells[idx] ? a.cells[idx].textContent : '').trim();
+            var bv = (b.cells[idx] ? b.cells[idx].textContent : '').trim();
+            return av.localeCompare(bv, undefined, {numeric:true}) * dir;
+        });
+        curPage = 1;
+        render();
+    }
+
+    function exportCSV() {
+        var hdr = ['Agent ID','Name','Phone','Email','Pincode','Card','Status','Commission','Comment','Date'];
+        var rows = visible.map(function (tr) {
+            return Array.prototype.slice.call(tr.cells).map(function (td) {
+                return '"' + td.textContent.trim().replace(/"/g,'""') + '"';
+            }).join(',');
+        });
+        var csv  = [hdr.join(',')].concat(rows).join('\n');
+        var blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+        var url  = URL.createObjectURL(blob);
+        var a    = document.createElement('a');
+        a.href = url;
+        a.download = 'applications_' + new Date().toISOString().slice(0,10) + '.csv';
+        document.body.appendChild(a); a.click();
+        document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    /* ── Wire events ── */
+    var si = document.getElementById('searchInput');
+    var sf = document.getElementById('statusFilter');
+    var cb = document.getElementById('csvBtn');
+    var pb = document.getElementById('pageBtns');
+    if (si) si.addEventListener('input',  applyFilter);
+    if (sf) sf.addEventListener('change', applyFilter);
+    if (cb) cb.addEventListener('click',  exportCSV);
+    if (pb) pb.addEventListener('click', function (e) {
+        var btn = e.target.closest('.ad-page-btn');
+        if (btn) { curPage = parseInt(btn.getAttribute('data-p'),10); render(); }
+    });
+    document.querySelectorAll('#cc-admin-table th').forEach(function (th) {
+        th.style.cursor = 'pointer';
+        th.addEventListener('click', function () {
+            applySort(parseInt(th.getAttribute('data-col'),10));
+        });
+    });
+
+    /* ── Init ── */
+    updateCount();
+    render();
+
+    /* ── Earning stat click → filter (toggle) ── */
+    var activeEarnChip = null;
+
+    window.filterByStatus = function (status) {
+        var sf   = document.getElementById('statusFilter');
+        var chip = document.querySelector('.earn-stat[onclick*="' + status + '"]');
+
+        if (activeEarnChip === chip) {
+            activeEarnChip.classList.remove('chip-active');
+            activeEarnChip = null;
+            if (sf) { sf.value = ''; sf.dispatchEvent(new Event('change')); }
+        } else {
+            document.querySelectorAll('.earn-stat').forEach(function (c) { c.classList.remove('chip-active'); });
+            if (chip) chip.classList.add('chip-active');
+            activeEarnChip = chip;
+            if (sf) { sf.value = status; sf.dispatchEvent(new Event('change')); }
+            var tbl = document.querySelector('.ad-table-wrap');
+            if (tbl) tbl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+
+    // Clear chip if user changes the select manually
+    var sfEl = document.getElementById('statusFilter');
+    if (sfEl) sfEl.addEventListener('change', function () {
+        if (!activeEarnChip) return;
+        var m = (activeEarnChip.getAttribute('onclick')||'').match(/'(\w+)'/);
+        if (m && m[1] !== this.value) { activeEarnChip.classList.remove('chip-active'); activeEarnChip = null; }
+    });
+
+    document.querySelectorAll('.earn-stat').forEach(function (el) {
+        el.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+        });
+    });
+})();
+</script>
+
+</body>
+</html>

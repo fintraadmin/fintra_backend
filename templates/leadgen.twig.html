@@ -32,29 +32,32 @@
                 <span>{{ brand.brand_name|slice(-3) }}</span>
             </span>
         </a>
-        <div class="lg-secure">
-            <div class="lg-secure-dot"></div>
-            <span>Secure &amp; Encrypted</span>
+        <div style="display:flex;align-items:center;gap:14px">
+            <a class="lg-back" href="{{ brand.landing_url }}">← <span>Back to cards</span></a>
+            <div class="lg-secure">
+                <div class="lg-secure-dot"></div>
+                <span>Secure &amp; Encrypted</span>
+            </div>
         </div>
     </nav>
 </header>
 
 {# ════════════════════════════════════════════
-   STEP PROGRESS BAR
+   PROGRESS STEPS
 ════════════════════════════════════════════ #}
 <div class="lg-progress">
     <div class="lg-progress-inner">
         <div class="lg-step done">
             <div class="lg-step-num">✓</div>
-            <span class="lg-step-label">Choose Card</span>
+            <div class="lg-step-label">Choose card</div>
         </div>
         <div class="lg-step curr">
             <div class="lg-step-num">2</div>
-            <span class="lg-step-label">Your Details</span>
+            <div class="lg-step-label">Your details</div>
         </div>
         <div class="lg-step">
             <div class="lg-step-num">3</div>
-            <span class="lg-step-label">Bank Application</span>
+            <div class="lg-step-label">Bank application</div>
         </div>
     </div>
 </div>
@@ -125,12 +128,12 @@
 
     {# ── RIGHT: Lead capture form ── #}
     <section class="lg-form-panel">
-        <div class="lg-form-header">
+        <div class="lg-form-header" id="formHeader">
             <div class="lg-form-title">Almost there!</div>
             <div class="lg-form-subtitle">Enter your details to proceed to the bank's application page</div>
         </div>
 
-        <div class="lg-form-body">
+        <div class="lg-form-body" id="formBody">
             <form id="leadForm" novalidate>
 
                 {# Name #}
@@ -152,7 +155,7 @@
                 {# Phone + Pincode — side by side #}
                 <div class="lg-field-row">
                     <div class="lg-field" id="field-phone">
-                        <label class="lg-label" for="phone">Mobile Number</label>
+                        <label class="lg-label" for="phone">Mobile Number <span class="lg-label-required">*</span></label>
                         <input
                             class="lg-input"
                             type="tel"
@@ -165,7 +168,7 @@
                         <div class="lg-error-msg">Enter a valid 10-digit number.</div>
                     </div>
                     <div class="lg-field" id="field-pincode">
-                        <label class="lg-label" for="pincode">Pincode</label>
+                        <label class="lg-label" for="pincode">Pincode <span class="lg-label-required">*</span></label>
                         <input
                             class="lg-input"
                             type="text"
@@ -181,7 +184,7 @@
 
                 {# Email #}
                 <div class="lg-field" id="field-email">
-                    <label class="lg-label" for="email">Email Address</label>
+                    <label class="lg-label" for="email">Email Address <span class="lg-label-required">*</span></label>
                     <input
                         class="lg-input"
                         type="email"
@@ -206,6 +209,17 @@
                 </p>
 
             </form>
+        </div>
+
+        {# ── Success state (shown after redirect for tracked demo; also served if JS redirects) ── #}
+        <div class="lg-success" id="successState">
+            <div class="lg-success-icon">✓</div>
+            <h2>Application submitted!</h2>
+            <p>Your details have been saved. Redirecting you to the bank's application page…</p>
+            <div class="lg-success-links">
+                <a class="lg-success-link secondary" href="{{ brand.tracking_url }}">Track applications</a>
+                <a class="lg-success-link secondary" href="{{ brand.landing_url }}">Apply another card</a>
+            </div>
         </div>
     </section>
 
@@ -253,18 +267,18 @@
         setError('name', nameMissing);
         if (nameMissing) ok = false;
 
-        // Phone — optional but must be 10 digits if provided
-        var phoneBad = phone && !/^\d{10}$/.test(phone);
+        // Phone — required, must be exactly 10 digits
+        var phoneBad = !phone || !/^\d{10}$/.test(phone);
         setError('phone', phoneBad);
         if (phoneBad) ok = false;
 
-        // Email — optional but must be valid if provided
-        var emailBad = email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        // Email — required, must be valid format
+        var emailBad = !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
         setError('email', emailBad);
         if (emailBad) ok = false;
 
-        // Pincode — optional but must be 6 digits if provided
-        var pinBad = pincode && !/^\d{6}$/.test(pincode);
+        // Pincode — required, must be exactly 6 digits
+        var pinBad = !pincode || !/^\d{6}$/.test(pincode);
         setError('pincode', pinBad);
         if (pinBad) ok = false;
 

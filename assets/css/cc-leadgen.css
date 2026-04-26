@@ -99,6 +99,20 @@ body {
 
 .lg-logotext span { color: var(--c1); }
 
+.lg-back {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 0.15s;
+    white-space: nowrap;
+}
+
+.lg-back:hover { color: var(--c1); }
+
 .lg-secure {
     display: flex;
     align-items: center;
@@ -502,6 +516,78 @@ body {
 }
 
 /* ══════════════════════════════════════════════
+   SUCCESS STATE
+══════════════════════════════════════════════ */
+.lg-success {
+    display: none;
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+}
+
+.lg-success.show { display: block; }
+
+.lg-success-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #dcfce7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto .9rem;
+    font-size: 24px;
+    color: #16a34a;
+    font-weight: 800;
+}
+
+.lg-success h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: .5rem;
+}
+
+.lg-success p {
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 300px;
+    margin: 0 auto .9rem;
+    line-height: 1.55;
+}
+
+.lg-success-links {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.lg-success-link {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.15s;
+}
+
+.lg-success-link.primary {
+    background: var(--text);
+    color: #fff;
+}
+
+.lg-success-link.primary:hover { background: #000; }
+
+.lg-success-link.secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.lg-success-link.secondary:hover { border-color: var(--text); }
+
+/* ══════════════════════════════════════════════
    FOOTER
 ══════════════════════════════════════════════ */
 .lg-footer {
@@ -543,6 +629,7 @@ body {
     .lg-form-panel  { order: -1; }
     .lg-field-row   { grid-template-columns: 1fr; }
     .lg-progress    { display: none; }  /* hide stepper on small screens */
+    .lg-back span   { display: none; }
     .lg-secure span { display: none; }
     .lg-nav         { padding: 0 1rem; }
 }
