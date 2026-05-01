@@ -317,10 +317,10 @@ def run_test_sheet():
         print("\n[OK] All required columns present (%d total columns)" % len(actual_cols))
 
     # Per-row computed status
-    print("\n%-10s  %-22s  %-14s  %-42s  %s" % (
-        "ID", "Name", "lead_status", "comments", "comments1 (latest ts)"
+    print("\n%-10s  %-22s  %-14s  %-12s  %-42s  %s" % (
+        "ID", "Name", "lead_status", "fd_amount", "comments", "comments1 (latest ts)"
     ))
-    print("-" * 120)
+    print("-" * 134)
 
     skipped = 0
     for raw in rows:
@@ -330,10 +330,12 @@ def run_test_sheet():
             continue
         lead_status, comments = compute_lead_status(row)
         comments1             = latest_timestamp(row)
-        print("%-10s  %-22s  %-14s  %-42s  %s" % (
+        fd_amount             = row.get("cc_threshold")
+        print("%-10s  %-22s  %-14s  %-12s  %-42s  %s" % (
             str(row.get("install_source", "")),
             str(row.get("full_name", ""))[:22],
             lead_status or "",
+            str(fd_amount) if fd_amount is not None else "-",
             (comments or "")[:42],
             comments1 or "",
         ))
