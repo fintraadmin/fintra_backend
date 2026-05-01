@@ -1,0 +1,5 @@
+# Python 2.7 compatible versions
+gspread==3.7.0
+google-auth==1.35.0
+mysql-connector-python==8.0.5
+python-dotenv==0.10.3
