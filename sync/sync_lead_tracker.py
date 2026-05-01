@@ -83,7 +83,7 @@ def update_row(cur, row, now, dry_run):
         params.append(fd_amount)
 
     params.extend([now, record_id])
-    sql = "UPDATE `{table}` SET {sets}, updated_at = %s WHERE id = %s".format(
+    sql = "UPDATE `{table}` SET {sets}, modified = %s WHERE id = %s".format(
         table=TRACKER_TABLE, sets=", ".join(set_parts)
     )
     cur.execute(sql, params)
