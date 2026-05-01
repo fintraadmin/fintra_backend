@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-sync_lead_tracker.py -- Copy lead_status, comments, comments1 from cc_applications
+sync_lead_tracker.py -- Copy lead_status, comments, comment1, fd_amount from cc_applications
                          into fintracms.lead_tracker, keyed on id.
 
 Reads from the master DB (cc_applications) and upserts into fintracms.lead_tracker.
@@ -63,26 +63,30 @@ def fetch_source_rows(cur):
 
 
 # ── Update lead_tracker ───────────────────────────────────────────────────────
-UPDATE_SQL = (
-    "UPDATE `{table}` "
-    "SET lead_status = %s, comments = %s, comments1 = %s, fd_amount = %s, updated_at = %s "
-    "WHERE id = %s"
-).format(table=TRACKER_TABLE)
-
-
 def update_row(cur, row, now, dry_run):
     record_id   = row["id"]
     lead_status = row["lead_status"]
     comments    = row["comments"]
-    comments1   = row["comments1"]
+    comment1    = row["comments1"]
     fd_amount   = row["fd_amount"]
 
     if dry_run:
-        log.info("[DRY-RUN] id=%-6s  lead_status=%-12s  fd_amount=%s  comments=%s  comments1=%s",
-                 record_id, lead_status, fd_amount, comments, comments1)
+        log.info("[DRY-RUN] id=%-6s  lead_status=%-12s  fd_amount=%s  comments=%s  comment1=%s",
+                 record_id, lead_status, fd_amount, comments, comment1)
         return True
 
-    cur.execute(UPDATE_SQL, (lead_status, comments, comments1, fd_amount, now, record_id))
+    set_parts = ["lead_status = %s", "comments = %s", "comment1 = %s"]
+    params    = [lead_status, comments, comment1]
+
+    if fd_amount is not None:
+        set_parts.append("fd_amount = %s")
+        params.append(fd_amount)
+
+    params.extend([now, record_id])
+    sql = "UPDATE `{table}` SET {sets}, updated_at = %s WHERE id = %s".format(
+        table=TRACKER_TABLE, sets=", ".join(set_parts)
+    )
+    cur.execute(sql, params)
     return cur.rowcount > 0
 
 
