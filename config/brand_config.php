@@ -14,8 +14,8 @@
  * commission.fd_amount_default : FD amount assumed when lead's fd_amount is absent (e.g. 2000).
  *                                Gives a minimum commission estimate before the real FD is booked.
  * commission.fd_ranges        : Ordered tiers for FD-backed cards.
- *                               Each tier: ['min' => int, 'max' => int|null, 'pct' => float]
- *                               pct is applied as: commission = fd_amount * pct / 100
+ *                               Each tier: ['min' => int, 'max' => int|null, 'amount' => int]
+ *                               amount is a fixed INR commission paid when fd_amount falls in range.
  *                               Use max=null for the open-ended top tier.
  */
 
@@ -44,8 +44,9 @@ $BRAND_CONFIG = [
             'flat'             => 500,
             'fd_amount_default' => 2000,
             'fd_ranges'        => [
-                ['min' => 0,    'max' => 1999, 'pct' => 0],
-                ['min' => 2000, 'max' => null, 'pct' => 6],
+                ['min' => 0,    'max' => 1999, 'amount' => 0  ],
+                ['min' => 2000, 'max' => 4999, 'amount' => 500],
+                ['min' => 5000, 'max' => null, 'amount' => 750],
             ],
         ],
     ],
@@ -73,8 +74,9 @@ $BRAND_CONFIG = [
             'flat'             => 500,
             'fd_amount_default' => 2000,
             'fd_ranges'        => [
-                ['min' => 0,    'max' => 1999, 'pct' => 0],
-                ['min' => 2000, 'max' => null, 'pct' => 6],
+                ['min' => 0,    'max' => 1999, 'amount' => 0  ],
+                ['min' => 2000, 'max' => 4999, 'amount' => 500],
+                ['min' => 5000, 'max' => null, 'amount' => 750],
             ],
         ],
     ],
@@ -102,8 +104,9 @@ $BRAND_CONFIG = [
             'flat'             => 500,
             'fd_amount_default' => 2000,
             'fd_ranges'        => [
-                ['min' => 0,    'max' => 1999, 'pct' => 0],
-                ['min' => 2000, 'max' => null, 'pct' => 6],
+                ['min' => 0,    'max' => 1999, 'amount' => 0  ],
+                ['min' => 2000, 'max' => 4999, 'amount' => 500],
+                ['min' => 5000, 'max' => null, 'amount' => 750],
             ],
         ],
     ],
@@ -131,8 +134,9 @@ $BRAND_CONFIG = [
             'flat'             => 500,
             'fd_amount_default' => 2000,
             'fd_ranges'        => [
-                ['min' => 0,    'max' => 1999, 'pct' => 0],
-                ['min' => 2000, 'max' => null, 'pct' => 6],
+                ['min' => 0,    'max' => 1999, 'amount' => 0  ],
+                ['min' => 2000, 'max' => 4999, 'amount' => 500],
+                ['min' => 5000, 'max' => null, 'amount' => 750],
             ],
         ],
     ],
@@ -160,8 +164,9 @@ $BRAND_CONFIG = [
             'flat'             => 500,
             'fd_amount_default' => 2000,
             'fd_ranges'        => [
-                ['min' => 0,    'max' => 1999, 'pct' => 0],
-                ['min' => 2000, 'max' => null, 'pct' => 6],
+                ['min' => 0,    'max' => 1999, 'amount' => 0  ],
+                ['min' => 2000, 'max' => 4999, 'amount' => 500],
+                ['min' => 5000, 'max' => null, 'amount' => 750],
             ],
         ],
     ],
@@ -223,7 +228,7 @@ function computeCommission(array $commCfg, string $cardType, $fdAmount): float
         $inRange = $amount >= $range['min']
             && ($range['max'] === null || $amount <= $range['max']);
         if ($inRange) {
-            return round($amount * $range['pct'] / 100, 2);
+            return (float)($range['amount'] ?? 0);
         }
     }
 
