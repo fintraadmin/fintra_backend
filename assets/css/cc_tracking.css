@@ -722,8 +722,10 @@ body {
 .app-commission.earned .app-commission-value { color: #16a34a; }
 .app-commission.earned .app-commission-label::before { content: '✓ '; font-weight: 700; }
 
-.commission-disclaimer {
-    font-size: 8px;
+.commission-disclaimer,
+.app-card-body .commission-disclaimer {
+    font-size: 8px !important;
+    line-height: 1.3;
     color: var(--subtle);
     font-style: italic;
     margin-top: 2px;
