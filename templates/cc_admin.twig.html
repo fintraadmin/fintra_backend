@@ -8,7 +8,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
     <link rel="stylesheet" href="/assets/css/cc-admin.css">
 
@@ -54,16 +54,14 @@
 <header class="ad-header">
     <nav class="ad-nav">
         <div class="ad-logo">
-            <div class="ad-logomark">
-                {% if brand.logo_url %}
-                    <img src="{{ brand.logo_url }}" alt="{{ brand.brand_name }}">
-                {% else %}
-                    {{ brand.brand_short }}
-                {% endif %}
-            </div>
-            <span class="ad-logotext">
-                {{- brand.brand_name|slice(0, brand.brand_name|length - 3) -}}<span>{{ brand.brand_name|slice(-3) }}</span>
-            </span>
+            {% if brand.logo_url %}
+                <img src="{{ brand.logo_url }}" alt="{{ brand.brand_name }} logo" style="height:36px;display:block;">
+            {% else %}
+                <div class="ad-logomark">{{ brand.brand_short }}</div>
+                <span class="ad-logotext">
+                    {{- brand.brand_name|slice(0, brand.brand_name|length - 3) -}}<span>{{ brand.brand_name|slice(-3) }}</span>
+                </span>
+            {% endif %}
             <span class="ad-admin-badge">Admin</span>
         </div>
         <div class="ad-nav-right">
@@ -186,8 +184,10 @@
                         <td class="ad-commission-cell {% if app.status_class == 'approved' %}earned{% endif %}">
                             {%- if app.status_class == 'rejected' -%}
                                 —
-                            {%- else -%}
+                            {%- elseif app.status_class == 'approved' -%}
                                 ₹{{ app.commission|number_format(0, '.', ',') }}
+                            {%- else -%}
+                                ₹{{ app.commission|number_format(0, '.', ',') }}<span class="min-commission-label" title="Minimum guaranteed. Final amount depends on FD booked.">*min</span>
                             {%- endif -%}
                         </td>
                         <td class="ad-comment-cell" title="{{ app.comments }}">{{ app.comments ?: '—' }}</td>

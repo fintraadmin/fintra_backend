@@ -16,7 +16,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
     <link rel="stylesheet" href="/assets/css/cc_tracking.css">
 </head>
@@ -32,17 +32,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header class="tr-header">
     <nav class="tr-nav">
         <a class="tr-logo" href="{{ brand.landing_url }}">
-            <div class="tr-logomark">
-                {% if brand.logo_url %}
-                    <img src="{{ brand.logo_url }}" alt="{{ brand.brand_name }} logo">
-                {% else %}
-                    {{ brand.brand_short }}
-                {% endif %}
-            </div>
-            <span class="tr-logotext">
-                {{- brand.brand_name|slice(0, brand.brand_name|length - 3) -}}
-                <span>{{ brand.brand_name|slice(-3) }}</span>
-            </span>
+            {% if brand.logo_url %}
+                <img src="{{ brand.logo_url }}" alt="{{ brand.brand_name }} logo" style="height:36px;display:block;">
+            {% else %}
+                <div class="tr-logomark">{{ brand.brand_short }}</div>
+                <span class="tr-logotext">
+                    {{- brand.brand_name|slice(0, brand.brand_name|length - 3) -}}
+                    <span>{{ brand.brand_name|slice(-3) }}</span>
+                </span>
+            {% endif %}
         </a>
         <a class="tr-back-btn" href="{{ brand.landing_url }}">← Apply Cards</a>
     </nav>
@@ -295,6 +293,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                     </span>
                     <span class="app-commission-value">₹{{ app.commission|number_format(0, '.', ',') }}</span>
                 </div>
+                {% if app.class != 'approved' and app.class != 'rejected' %}
+                <p class="commission-disclaimer">* Minimum guaranteed. Final amount depends on FD booked.</p>
+                {% endif %}
                 {% endif %}
 
                 {# ── CTA button ── #}

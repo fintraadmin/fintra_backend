@@ -722,6 +722,14 @@ body {
 .app-commission.earned .app-commission-value { color: #16a34a; }
 .app-commission.earned .app-commission-label::before { content: '✓ '; font-weight: 700; }
 
+.commission-disclaimer {
+    font-size: 11px;
+    color: var(--subtle);
+    font-style: italic;
+    margin-top: 4px;
+    padding: 0 2px;
+}
+
 /* ══════════════════════════════════════════════
    CTA BUTTON
 ══════════════════════════════════════════════ */

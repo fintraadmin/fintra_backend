@@ -10,12 +10,13 @@
  *   2. Set the 'commission' block (flat amount + fd_ranges).
  *   3. No other files need changing.
  *
- * commission.flat      : INR per approval for flat-type cards (never gated by fd_amount).
- * commission.fd_ranges : Ordered tiers for FD-backed cards.
- *                        Each tier: ['min' => int, 'max' => int|null, 'pct' => float]
- *                        pct is applied as: commission = fd_amount * pct / 100
- *                        Use max=null for the open-ended top tier.
- *                        Returns 0 when fd_amount is absent or pct=0.
+ * commission.flat             : INR per approval for flat-type cards (never gated by fd_amount).
+ * commission.fd_amount_default : FD amount assumed when lead's fd_amount is absent (e.g. 2000).
+ *                                Gives a minimum commission estimate before the real FD is booked.
+ * commission.fd_ranges        : Ordered tiers for FD-backed cards.
+ *                               Each tier: ['min' => int, 'max' => int|null, 'pct' => float]
+ *                               pct is applied as: commission = fd_amount * pct / 100
+ *                               Use max=null for the open-ended top tier.
  */
 
 $BRAND_CONFIG = [
@@ -40,8 +41,9 @@ $BRAND_CONFIG = [
         'affiliate'       => 'findipay',
         'landing_path'    => 'cc_landing',
         'commission'      => [
-            'flat'      => 500,
-            'fd_ranges' => [
+            'flat'             => 500,
+            'fd_amount_default' => 2000,
+            'fd_ranges'        => [
                 ['min' => 0,    'max' => 1999, 'pct' => 0  ],
                 ['min' => 2000, 'max' => 4999, 'pct' => 0.3],
                 ['min' => 5000, 'max' => null, 'pct' => 0.5],
@@ -69,8 +71,9 @@ $BRAND_CONFIG = [
         'affiliate'       => 'cardkart',
         'landing_path'    => 'cc_landing',
         'commission'      => [
-            'flat'      => 500,
-            'fd_ranges' => [
+            'flat'             => 500,
+            'fd_amount_default' => 2000,
+            'fd_ranges'        => [
                 ['min' => 0,    'max' => 1999, 'pct' => 0  ],
                 ['min' => 2000, 'max' => 4999, 'pct' => 0.3],
                 ['min' => 5000, 'max' => null, 'pct' => 0.5],
@@ -98,8 +101,9 @@ $BRAND_CONFIG = [
         'affiliate'       => 'rupeerank',
         'landing_path'    => 'cc_landing',
         'commission'      => [
-            'flat'      => 500,
-            'fd_ranges' => [
+            'flat'             => 500,
+            'fd_amount_default' => 2000,
+            'fd_ranges'        => [
                 ['min' => 0,    'max' => 1999, 'pct' => 0  ],
                 ['min' => 2000, 'max' => 4999, 'pct' => 0.3],
                 ['min' => 5000, 'max' => null, 'pct' => 0.5],
@@ -127,8 +131,9 @@ $BRAND_CONFIG = [
         'affiliate'       => 'zxpay',
         'landing_path'    => 'cc_landing',
         'commission'      => [
-            'flat'      => 500,
-            'fd_ranges' => [
+            'flat'             => 500,
+            'fd_amount_default' => 2000,
+            'fd_ranges'        => [
                 ['min' => 0,    'max' => 1999, 'pct' => 0  ],
                 ['min' => 2000, 'max' => 4999, 'pct' => 0.3],
                 ['min' => 5000, 'max' => null, 'pct' => 0.5],
@@ -156,8 +161,9 @@ $BRAND_CONFIG = [
         'affiliate'       => 'findipay',
         'landing_path'    => 'cc_landing',
         'commission'      => [
-            'flat'      => 500,
-            'fd_ranges' => [
+            'flat'             => 500,
+            'fd_amount_default' => 2000,
+            'fd_ranges'        => [
                 ['min' => 0,    'max' => 1999, 'pct' => 0  ],
                 ['min' => 2000, 'max' => 4999, 'pct' => 0.3],
                 ['min' => 5000, 'max' => null, 'pct' => 0.5],
@@ -213,16 +219,16 @@ function computeCommission(array $commCfg, string $cardType, $fdAmount): float
         return (float)($commCfg['flat'] ?? 0);
     }
 
-    // FD-backed: zero commission when fd_amount is absent
-    if (empty($fdAmount) || $fdAmount <= 0) {
-        return 0.0;
-    }
+    // FD-backed: use actual fd_amount or fall back to configured default for minimum estimate
+    $amount = (!empty($fdAmount) && (float)$fdAmount > 0)
+        ? (float)$fdAmount
+        : (float)($commCfg['fd_amount_default'] ?? 2000);
 
     foreach ($commCfg['fd_ranges'] as $range) {
-        $inRange = $fdAmount >= $range['min']
-            && ($range['max'] === null || $fdAmount <= $range['max']);
+        $inRange = $amount >= $range['min']
+            && ($range['max'] === null || $amount <= $range['max']);
         if ($inRange) {
-            return round($fdAmount * $range['pct'] / 100, 2);
+            return round($amount * $range['pct'] / 100, 2);
         }
     }
 
