@@ -207,7 +207,7 @@ function getBrand(string $cid, string $aid = ''): array
  * @param  float|null $fdAmount  Actual FD amount booked for this lead.
  * @return float                 Commission in INR.
  */
-function computeCommission(array $commCfg, string $cardType, ?float $fdAmount): float
+function computeCommission(array $commCfg, string $cardType, $fdAmount): float
 {
     if ($cardType === 'flat') {
         return (float)($commCfg['flat'] ?? 0);
