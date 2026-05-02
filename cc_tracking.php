@@ -19,15 +19,37 @@ $cid = trim($_REQUEST['cid'] ?? 'default');
 
 $brand = getBrand($cid, $aid);
 
-// Maps normalised lead_status → 4-step merchant timeline index
+// Maps normalised class → 4-step merchant timeline index
 // Steps: 0=New, 1=In Progress, 2=KYC Pending, 3=Approved
 $STATUS_STEP = [
     'new'         => 0,
     'progress'    => 1,
     'kyc_pending' => 2,
     'approved'    => 3,
-    'dispatched'  => 3,
     'rejected'    => 2,
+];
+
+// Maps raw DB lead_status (any casing/spacing variant) → canonical class
+$STATUS_CLASS = [
+    'new'          => 'new',
+    'progress'     => 'progress',
+    'in progress'  => 'progress',
+    'inprogress'   => 'progress',
+    'kyc pending'  => 'kyc_pending',
+    'kyc_pending'  => 'kyc_pending',
+    'kycpending'   => 'kyc_pending',
+    'approved'     => 'approved',
+    'dispatched'   => 'approved',
+    'rejected'     => 'rejected',
+];
+
+// Human-readable display labels for each canonical class
+$STATUS_LABEL = [
+    'new'         => 'New',
+    'progress'    => 'In Progress',
+    'kyc_pending' => 'KYC Pending',
+    'approved'    => 'Approved',
+    'rejected'    => 'Rejected',
 ];
 
 try {
@@ -40,35 +62,65 @@ try {
     $kyc_leads = [];
 
     foreach ($result as &$r) {
-        $card            = $cDao->getByID($r['productid']);
-        $r['card_name']  = $card['title'];
-        $r['card_image'] = $card['image'];
+        // Card details — guard against missing card
+        $card            = $cDao->getByID($r['productid'] ?? '');
+        $r['card_name']  = $card['title'] ?? 'Credit Card';
+        $r['card_image'] = $card['image'] ?? '';
 
-        if (empty($r['lead_status'])) {
-            $r['lead_status'] = 'New';
-        }
+        // Normalise status → canonical class + display label
+        $raw              = strtolower(trim($r['lead_status'] ?? ''));
+        $r['class']       = $STATUS_CLASS[$raw] ?? 'new';
+        $r['lead_status'] = $STATUS_LABEL[$r['class']];
 
-        $r['class']         = strtolower(str_replace([' ', '_'], ['', '_'], $r['lead_status']));
-        // Normalise "kycpending" → "kyc_pending"
-        if ($r['class'] === 'kycpending') {
-            $r['class'] = 'kyc_pending';
-        }
         $r['timeline_step'] = $STATUS_STEP[$r['class']] ?? 0;
         $r['is_rejected']   = ($r['class'] === 'rejected');
+
+        // Mobile alias so template can use app.mobile
+        $r['mobile'] = $r['phone'] ?? '';
+
+        // Format created date for display
+        $r['created'] = !empty($r['created'])
+            ? date('d M Y', strtotime($r['created']))
+            : '';
 
         $counts['total']++;
         if (isset($counts[$r['class']])) {
             $counts[$r['class']]++;
         }
 
-        // Earnings — commission config loaded from brand_config.php
-        $commission      = $CARD_COMMISSION[$r['productid']] ?? $CARD_COMMISSION['default'];
+        // Commission — type from $CARD_CONFIG, rate from partner fd_ranges or flat
+        $cardType        = ($CARD_CONFIG[$r['productid']] ?? $CARD_CONFIG['default'])['type'];
+        $fdAmount        = isset($r['fd_amount']) && $r['fd_amount'] !== '' ? (float)$r['fd_amount'] : null;
+        $commission      = computeCommission($brand['commission'], $cardType, $fdAmount);
         $r['commission'] = $commission;
 
-        // WhatsApp follow-up link
-        $phone        = preg_replace('/\D/', '', $r['phone'] ?? '');
-        $wa_text      = urlencode("Hi {$r['name']}, regarding your {$r['card_name']} credit card application.");
-        $r['wa_link'] = $phone ? "https://wa.me/91{$phone}?text={$wa_text}" : '#';
+        // WhatsApp follow-up link — message varies by application status
+        $phone      = preg_replace('/\D/', '', $r['phone'] ?? '');
+        $apply_link = "https://fintra.co.in/" . $brand['landing_url'];
+        $name       = $r['name'];
+        $card       = $r['card_name'];
+
+        switch ($r['class']) {
+            case 'new':
+                $wa_msg = "Hi {$name}, you started a {$card} credit card application but haven't completed it yet. Complete your application here: {$apply_link}";
+                break;
+            case 'progress':
+                $wa_msg = "Hi {$name}, your {$card} credit card application is under review. We'll update you soon! Track your status: https://fintra.co.in/cc_tracking?cid={$cid}&aid={$aid}";
+                break;
+            case 'kyc_pending':
+                $wa_msg = "Hi {$name}, your {$card} application is almost done — just complete your KYC to proceed. Complete KYC here: {$apply_link}";
+                break;
+            case 'approved':
+                $wa_msg = "Hi {$name}, great news! Your {$card} credit card has been approved. Thank you for applying through us!";
+                break;
+            case 'rejected':
+                $wa_msg = "Hi {$name}, unfortunately your {$card} application was not approved this time. You may be eligible for other cards — explore options here: {$apply_link}";
+                break;
+            default:
+                $wa_msg = "Hi {$name}, regarding your {$card} credit card application. For any queries, feel free to reply here.";
+        }
+
+        $r['wa_link'] = $phone ? "https://wa.me/91{$phone}?text=" . urlencode($wa_msg) : '#';
 
         if (in_array($r['class'], ['new', 'progress', 'kyc_pending'])) {
             $earnings['potential'] += $commission;
