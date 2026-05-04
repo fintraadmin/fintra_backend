@@ -10,6 +10,7 @@ require_once 'vendor/autoload.php';
 require_once 'apis/dao/CCApplicationDAO.php';
 require_once 'apis/dao/CreditCardDAO.php';
 require_once 'config/brand_config.php';
+require_once 'utils/wa_utils.php';
 
 $loader = new Twig_Loader_Filesystem('templates');
 $twig   = new Twig_Environment($loader);
@@ -94,33 +95,8 @@ try {
         $commission      = computeCommission($brand['commission'], $cardType, $fdAmount);
         $r['commission'] = $commission;
 
-        // WhatsApp follow-up link — message varies by application status
-        $phone      = preg_replace('/\D/', '', $r['phone'] ?? '');
-        $apply_link = "https://fintra.co.in/" . $brand['landing_url'];
-        $name       = $r['name'];
-        $card       = $r['card_name'];
-
-        switch ($r['class']) {
-            case 'new':
-                $wa_msg = "Hi {$name}, you started a {$card} credit card application but haven't completed it yet. Complete your application here: {$apply_link}";
-                break;
-            case 'progress':
-                $wa_msg = "Hi {$name}, your {$card} credit card application is under review. We'll update you soon! Track your status: https://fintra.co.in/cc_tracking?cid={$cid}&aid={$aid}";
-                break;
-            case 'kyc_pending':
-                $wa_msg = "Hi {$name}, your {$card} application is almost done — just complete your KYC to proceed. Complete KYC here: {$apply_link}";
-                break;
-            case 'approved':
-                $wa_msg = "Hi {$name}, great news! Your {$card} credit card has been approved. Thank you for applying through us!";
-                break;
-            case 'rejected':
-                $wa_msg = "Hi {$name}, unfortunately your {$card} application was not approved this time. You may be eligible for other cards — explore options here: {$apply_link}";
-                break;
-            default:
-                $wa_msg = "Hi {$name}, regarding your {$card} credit card application. For any queries, feel free to reply here.";
-        }
-
-        $r['wa_link'] = $phone ? "https://wa.me/91{$phone}?text=" . urlencode($wa_msg) : '#';
+        // WhatsApp follow-up link
+        $r['wa_link'] = buildWhatsAppLink($r, $card, $aid, $cid, $brand);
 
         if (in_array($r['class'], ['new', 'progress', 'kyc_pending'])) {
             $earnings['potential'] += $commission;
