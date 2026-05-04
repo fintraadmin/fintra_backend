@@ -173,22 +173,15 @@ $BRAND_CONFIG = [
 ];
 
 // ── Card type config ──────────────────────────────────────────────
-// 'fd'   = FD-backed card: commission derived from partner fd_ranges (pct × fd_amount).
-//          Returns 0 if fd_amount is absent or its range has pct=0.
+// 'fd'   = FD-backed card: commission derived from partner fd_ranges (fixed amount by fd bracket).
+//          Uses fd_amount_default when lead fd_amount is absent.
 // 'flat' = Standard card: fixed INR from partner commission['flat'], not gated by fd_amount.
-// Cards not listed fall back to 'default'.
+// Keys must match productid values stored in findipay_leads exactly.
+// Cards not listed fall back to 'default' (flat).
 $CARD_CONFIG = [
-    'hdfc-infinia'      => ['type' => 'flat'],
-    'amex-platinum'     => ['type' => 'flat'],
-    'axis-magnus'       => ['type' => 'flat'],
-    'hdfc-regalia-gold' => ['type' => 'flat'],
-    'sbi-simplyclick'   => ['type' => 'flat'],
-    'icici-amazon-pay'  => ['type' => 'flat'],
-    'axis-ace'          => ['type' => 'flat'],
-    'flipkart-axis'     => ['type' => 'flat'],
-    'onecard'           => ['type' => 'fd'],
-    'idfc-first-wealth' => ['type' => 'fd'],
-    'default'           => ['type' => 'fd'],
+    'yesb-bank-kwik-credit-card' => ['type' => 'flat'],
+    'sbm-zet-credit-card'        => ['type' => 'fd'],
+    'default'                    => ['type' => 'flat'],
 ];
 
 /**
