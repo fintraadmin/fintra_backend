@@ -63,16 +63,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <em>{{ words|slice(3)|join(' ') }}</em>
         </h1>
 
-        <p class="lp-hero-sub">{{ brand.sub_tagline }}</p>
-
-        <div class="lp-hero-stats">
-            {% for stat in brand.stats %}
-            <div class="lp-stat">
-                <div class="lp-stat-num">{{ stat.num }}</div>
-                <div class="lp-stat-lbl">{{ stat.lbl }}</div>
-            </div>
-            {% endfor %}
-        </div>
     </div>
 </section>
 
@@ -91,11 +81,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             Life Time free cards
             <span class="tab-count">{{ lifetime_free|length }}</span>
         </button>
+        {# trending tab hidden — no active trending cards
         <button class="lp-tab-btn" data-cat="trending" role="tab" aria-selected="false" aria-controls="panel-trending">
             <span class="tab-dot dot-trending"></span>
             Trending
             <span class="tab-count">{{ trending|length }}</span>
         </button>
+        #}
     </div>
 </div>
 
@@ -198,9 +190,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
 </div>
 
-{# ════════════════════════════════════════════
-   TRENDING PANEL
-════════════════════════════════════════════ #}
+{# trending panel hidden — no active trending cards
 <div class="lp-cat-panel" id="panel-trending" role="tabpanel">
     <div class="lp-section">
         <div class="lp-section-header">
@@ -211,6 +201,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         {{ m.cardGrid(trending, 'trending', 'ribbon-trending', 'Trending', '🔥', 'Trending cards coming soon.') }}
     </div>
 </div>
+#}
 
 {# ════════════════════════════════════════════
    FOOTER
