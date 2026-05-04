@@ -8,7 +8,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
     <link rel="stylesheet" href="/assets/css/cc-leadgen.css">
 </head>
@@ -20,17 +20,15 @@
 <header class="lg-header">
     <nav class="lg-nav">
         <a class="lg-logo" href="{{ brand.landing_url }}">
-            <div class="lg-logomark">
-                {% if brand.logo_url %}
-                    <img src="{{ brand.logo_url }}" alt="{{ brand.brand_name }}">
-                {% else %}
-                    {{ brand.brand_short }}
-                {% endif %}
-            </div>
-            <span class="lg-logotext">
-                {{- brand.brand_name|slice(0, brand.brand_name|length - 3) -}}
-                <span>{{ brand.brand_name|slice(-3) }}</span>
-            </span>
+            {% if brand.logo_url %}
+                <img src="{{ brand.logo_url }}" alt="{{ brand.brand_name }} logo" style="height:36px;display:block;">
+            {% else %}
+                <div class="lg-logomark">{{ brand.brand_short }}</div>
+                <span class="lg-logotext">
+                    {{- brand.brand_name|slice(0, brand.brand_name|length - 3) -}}
+                    <span>{{ brand.brand_name|slice(-3) }}</span>
+                </span>
+            {% endif %}
         </a>
         <div style="display:flex;align-items:center;gap:14px">
             <a class="lg-back" href="{{ brand.landing_url }}">← <span>Back to cards</span></a>
@@ -203,24 +201,14 @@
 
                 <p class="lg-disclaimer">
                     By submitting, you agree to our
-                    <a href="#" style="color:var(--c1)">Terms of Use</a> and
-                    <a href="#" style="color:var(--c1)">Privacy Policy</a>.
+                    <a href="{{ brand.terms_url|default('#') }}" style="color:var(--c1)">Terms of Use</a> and
+                    <a href="{{ brand.privacy_url|default('#') }}" style="color:var(--c1)">Privacy Policy</a>.
                     Your details will be shared with the card issuer.
                 </p>
 
             </form>
         </div>
 
-        {# ── Success state (shown after redirect for tracked demo; also served if JS redirects) ── #}
-        <div class="lg-success" id="successState">
-            <div class="lg-success-icon">✓</div>
-            <h2>Application submitted!</h2>
-            <p>Your details have been saved. Redirecting you to the bank's application page…</p>
-            <div class="lg-success-links">
-                <a class="lg-success-link secondary" href="{{ brand.tracking_url }}">Track applications</a>
-                <a class="lg-success-link secondary" href="{{ brand.landing_url }}">Apply another card</a>
-            </div>
-        </div>
     </section>
 
 </main>
@@ -230,8 +218,8 @@
 ════════════════════════════════════════════ #}
 <footer class="lg-footer">
     <div class="lg-footer-links">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Service</a>
+        <a href="{{ brand.privacy_url|default('#') }}">Privacy Policy</a>
+        <a href="{{ brand.terms_url|default('#') }}">Terms of Service</a>
         <a href="#">Contact Us</a>
     </div>
     <p class="lg-footer-copy">{{ brand.footer_text }}</p>

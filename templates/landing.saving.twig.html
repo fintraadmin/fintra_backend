@@ -161,8 +161,8 @@
     <!-- Footer with Links -->
     <footer class="footer">
         <div class="footer-links">
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Service</a>
+            <a href="{{ brand.privacy_url|default('#') }}">Privacy Policy</a>
+            <a href="{{ brand.terms_url|default('#') }}">Terms of Service</a>
             <a href="#">Contact Us</a>
         </div>
     </footer>

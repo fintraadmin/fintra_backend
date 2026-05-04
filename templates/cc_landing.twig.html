@@ -17,9 +17,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
-    <link rel="stylesheet" href="/assets/css/cc-landing.css">
+    <link rel="stylesheet" href="/assets/css/cc_landing.css">
 </head>
 <body>
 
@@ -33,17 +33,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header class="lp-header">
     <nav class="lp-nav">
         <a class="lp-logo" href="#">
-            <div class="lp-logomark">
-                {% if brand.logo_url %}
-                    <img src="{{ brand.logo_url }}" alt="{{ brand.brand_name }} logo">
-                {% else %}
-                    {{ brand.brand_short }}
-                {% endif %}
-            </div>
-            <span class="lp-logotext">
-                {{- brand.brand_name|slice(0, brand.brand_name|length - 3) -}}
-                <span>{{ brand.brand_name|slice(-3) }}</span>
-            </span>
+            {% if brand.logo_url %}
+                <img src="{{ brand.logo_url }}" alt="{{ brand.brand_name }} logo" style="height:36px;display:block;">
+            {% else %}
+                <div class="lp-logomark">{{ brand.brand_short }}</div>
+                <span class="lp-logotext">
+                    {{- brand.brand_name|slice(0, brand.brand_name|length - 3) -}}
+                    <span>{{ brand.brand_name|slice(-3) }}</span>
+                </span>
+            {% endif %}
         </a>
         <a class="lp-track-btn" href="{{ tracking_url }}" target="_blank" rel="noopener">
             Track Application
@@ -83,15 +81,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 ════════════════════════════════════════════ #}
 <div class="lp-tabs-wrap">
     <div class="lp-tabs" id="lpTabs" role="tablist">
-        <button class="lp-tab-btn active" data-cat="popular" role="tab" aria-selected="true" aria-controls="panel-popular">
-            <span class="tab-dot dot-popular"></span>
-            Popular
-            <span class="tab-count">{{ popular|length }}</span>
+        <button class="lp-tab-btn active" data-cat="fd-backed" role="tab" aria-selected="true" aria-controls="panel-fd-backed">
+            <span class="tab-dot dot-fd-backed"></span>
+            FD Backed Credit Card
+            <span class="tab-count">{{ fd_backed|length }}</span>
         </button>
-        <button class="lp-tab-btn" data-cat="premium" role="tab" aria-selected="false" aria-controls="panel-premium">
-            <span class="tab-dot dot-premium"></span>
-            Premium
-            <span class="tab-count">{{ premium|length }}</span>
+        <button class="lp-tab-btn" data-cat="lifetime-free" role="tab" aria-selected="false" aria-controls="panel-lifetime-free">
+            <span class="tab-dot dot-lifetime-free"></span>
+            Life Time free cards
+            <span class="tab-count">{{ lifetime_free|length }}</span>
         </button>
         <button class="lp-tab-btn" data-cat="trending" role="tab" aria-selected="false" aria-controls="panel-trending">
             <span class="tab-dot dot-trending"></span>
@@ -173,30 +171,30 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 {% import _self as m %}
 
 {# ════════════════════════════════════════════
-   POPULAR PANEL
+   FD BACKED CREDIT CARD PANEL
 ════════════════════════════════════════════ #}
-<div class="lp-cat-panel active" id="panel-popular" role="tabpanel" aria-labelledby="">
+<div class="lp-cat-panel active" id="panel-fd-backed" role="tabpanel" aria-labelledby="">
     <div class="lp-section">
         <div class="lp-section-header">
-            <div class="lp-section-icon icon-bg-popular" aria-hidden="true">⭐</div>
-            <h2 class="lp-section-title">Popular Cards</h2>
-            <span class="lp-section-sub">Most applied this month</span>
+            <div class="lp-section-icon icon-bg-fd-backed" aria-hidden="true">🏦</div>
+            <h2 class="lp-section-title">FD Backed Credit Card</h2>
+            <span class="lp-section-sub">Secured with fixed deposits</span>
         </div>
-        {{ m.cardGrid(popular, 'popular', 'ribbon-popular', 'Popular', '📭', 'No popular cards available right now.') }}
+        {{ m.cardGrid(fd_backed, 'fd-backed', 'ribbon-fd-backed', 'FD Backed', '📭', 'No FD backed cards available right now.') }}
     </div>
 </div>
 
 {# ════════════════════════════════════════════
-   PREMIUM PANEL
+   LIFE TIME FREE CARDS PANEL
 ════════════════════════════════════════════ #}
-<div class="lp-cat-panel" id="panel-premium" role="tabpanel">
+<div class="lp-cat-panel" id="panel-lifetime-free" role="tabpanel">
     <div class="lp-section">
         <div class="lp-section-header">
-            <div class="lp-section-icon icon-bg-premium" aria-hidden="true">💎</div>
-            <h2 class="lp-section-title">Premium Cards</h2>
-            <span class="lp-section-sub">Exclusive privileges &amp; rewards</span>
+            <div class="lp-section-icon icon-bg-lifetime-free" aria-hidden="true">♾️</div>
+            <h2 class="lp-section-title">Life Time free cards</h2>
+            <span class="lp-section-sub">Lifetime free membership</span>
         </div>
-        {{ m.cardGrid(premium, 'premium', 'ribbon-premium', 'Premium', '💎', 'Premium cards coming soon.') }}
+        {{ m.cardGrid(lifetime_free, 'lifetime-free', 'ribbon-lifetime-free', 'Lifetime Free', '💎', 'Lifetime free cards coming soon.') }}
     </div>
 </div>
 
@@ -220,8 +218,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <footer class="lp-footer">
     <div class="lp-footer-links">
         <a href="{{ tracking_url }}" target="_blank" rel="noopener">Application Status</a>
-        <a href="#" class="muted">Privacy Policy</a>
-        <a href="#" class="muted">Terms of Use</a>
+        <a href="{{ brand.privacy_url|default('#') }}" class="muted">Privacy Policy</a>
+        <a href="{{ brand.terms_url|default('#') }}" class="muted">Terms of Use</a>
     </div>
     <p class="lp-footer-copy">{{ brand.footer_text }}</p>
 </footer>
