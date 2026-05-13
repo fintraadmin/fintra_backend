@@ -43,9 +43,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 </span>
             {% endif %}
         </a>
+        {% if aid != 'social' %}
         <a class="lp-track-btn" href="{{ tracking_url }}" target="_blank" rel="noopener">
             Track Application
         </a>
+        {% endif %}
     </nav>
 </header>
 
@@ -208,7 +210,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 ════════════════════════════════════════════ #}
 <footer class="lp-footer">
     <div class="lp-footer-links">
+        {% if aid != 'social' %}
         <a href="{{ tracking_url }}" target="_blank" rel="noopener">Application Status</a>
+        {% endif %}
         <a href="{{ brand.privacy_url|default('#') }}" class="muted">Privacy Policy</a>
         <a href="{{ brand.terms_url|default('#') }}" class="muted">Terms of Use</a>
     </div>
