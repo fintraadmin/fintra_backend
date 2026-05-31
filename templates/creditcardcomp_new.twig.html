@@ -1,0 +1,293 @@
+{% extends 'base.twig.html' %}
+
+{% block cssblock %}
+    <link rel="canonical" href="{{ canonical }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://images.fintra.co.in">
+
+    <link rel="preload" as="style"
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    </noscript>
+
+    <link rel="stylesheet" href="/assets/css/creditcardcomp_new.css">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "{{ card1.title }} vs {{ card2.title }}",
+        "description": "{{ seo.seo_description }}",
+        "url": "{{ canonical }}"
+    }
+    </script>
+{% endblock %}
+
+{% block adsblock %}{% endblock %}
+
+{% block navblock %}
+    {% if language == 'hindi' %}
+        <li class="nav-item"><a class="nav-link" href="/english/credit-cards-compare/{{ ids }}">Compare</a></li>
+    {% endif %}
+    {% if language == 'english' %}
+        <li class="nav-item"><a class="nav-link" href="/hindi/credit-cards-compare/{{ ids }}">Compare (Hindi)</a></li>
+    {% endif %}
+{% endblock %}
+
+{% block contentblock %}
+<div class="cc-page">
+
+    {# ── Tab nav ── #}
+    <div class="cc-mini-nav">
+        <div class="cc-mini-nav-inner">
+            <a href="#section-overview" class="cc-mini-tab active">{{ credit_card_page.overview ?? 'Overview' }}</a>
+            <a href="#section-fees"     class="cc-mini-tab">{{ credit_card_page.fees ?? 'Fees' }}</a>
+            <a href="#section-features" class="cc-mini-tab">{{ credit_card_page.features ?? 'Features' }}</a>
+            <a href="#section-review"   class="cc-mini-tab">{{ credit_card_page.editor_review ?? 'Review' }}</a>
+        </div>
+    </div>
+
+    {# ── Breadcrumb ── #}
+    <nav class="cc-breadcrumb">
+        <a href="/{{ language }}/credit-cards">{{ credit_card_page.credit_cards ?? 'Credit Cards' }}</a>
+        <span class="cc-breadcrumb-sep">›</span>
+        <a href="#">{{ credit_card_page.compare ?? 'Compare' }}</a>
+        <span class="cc-breadcrumb-sep">›</span>
+        <span class="cc-breadcrumb-current">{{ card1.title }} vs {{ card2.title }}</span>
+    </nav>
+
+    {# ── Page title ── #}
+    <div class="cc-comp-page-title" id="section-overview">
+        <h1>{{ card1.title }} <span class="vs-badge">vs</span> {{ card2.title }}</h1>
+    </div>
+
+    {# ── Hero: both cards side by side ── #}
+    <div class="cc-comp-hero">
+
+        {# Card 1 #}
+        <div class="cc-comp-card">
+            <div class="cc-comp-card-img">
+                <img src="{{ card1.image }}" alt="{{ card1.title }}"
+                     fetchpriority="high" loading="eager" decoding="async">
+            </div>
+            <div class="cc-comp-card-name">{{ card1.title }}</div>
+            <div class="cc-comp-card-bank">{{ card1.bank.title }}{% if card1.network %} · {{ card1.network }}{% endif %}</div>
+            {% if card1.rating %}
+            <div class="cc-comp-card-rating">
+                <span class="cc-star-icon">★</span>
+                <strong>{{ card1.rating }}</strong>
+            </div>
+            {% endif %}
+            <div class="cc-comp-card-fee">₹{{ card1.joining_fees_format }} <span>/ {{ credit_card_page.joining_fees ?? 'year' }}</span></div>
+            <a href="{{ card1.apply_link }}" class="cc-apply-btn" rel="noopener" target="_blank"
+               onclick="gtag('event', 'apply_click', {'event_category': 'credit_card', 'event_label': '{{ card1.title }}'});">
+                {{ credit_card_page.apply_now ?? 'Apply Now' }} →
+            </a>
+        </div>
+
+        <div class="cc-comp-vs">VS</div>
+
+        {# Card 2 #}
+        <div class="cc-comp-card">
+            <div class="cc-comp-card-img">
+                <img src="{{ card2.image }}" alt="{{ card2.title }}"
+                     fetchpriority="high" loading="eager" decoding="async">
+            </div>
+            <div class="cc-comp-card-name">{{ card2.title }}</div>
+            <div class="cc-comp-card-bank">{{ card2.bank.title }}{% if card2.network %} · {{ card2.network }}{% endif %}</div>
+            {% if card2.rating %}
+            <div class="cc-comp-card-rating">
+                <span class="cc-star-icon">★</span>
+                <strong>{{ card2.rating }}</strong>
+            </div>
+            {% endif %}
+            <div class="cc-comp-card-fee">₹{{ card2.joining_fees_format }} <span>/ {{ credit_card_page.joining_fees ?? 'year' }}</span></div>
+            <a href="{{ card2.apply_link }}" class="cc-apply-btn" rel="noopener" target="_blank"
+               onclick="gtag('event', 'apply_click', {'event_category': 'credit_card', 'event_label': '{{ card2.title }}'});">
+                {{ credit_card_page.apply_now ?? 'Apply Now' }} →
+            </a>
+        </div>
+
+    </div>{# /.cc-comp-hero #}
+
+    {# ── Comparison sections ── #}
+    <div class="cc-comp-wrap">
+
+        {# Fees #}
+        <div class="cc-comp-section" id="section-fees">
+            <div class="cc-comp-section-title">{{ credit_card_page.fees ?? 'Fees &amp; Charges' }}</div>
+            <div class="cc-comp-thead">
+                <div></div>
+                <div>{{ card1.bank.title }}</div>
+                <div>{{ card2.bank.title }}</div>
+            </div>
+            <div class="cc-comp-row">
+                <div class="cc-comp-row-label">{{ credit_card_page.joining_fees ?? 'Joining fee' }}</div>
+                <div class="cc-comp-row-val {{ comparison.joining_fee1_wins ? 'winner' : '' }}">₹{{ card1.joining_fees_format }}</div>
+                <div class="cc-comp-row-val {{ comparison.joining_fee2_wins ? 'winner' : '' }}">₹{{ card2.joining_fees_format }}</div>
+            </div>
+            <div class="cc-comp-row">
+                <div class="cc-comp-row-label">{{ credit_card_page.renewal_fees ?? 'Annual / renewal fee' }}</div>
+                <div class="cc-comp-row-val {{ comparison.renewal_fee1_wins ? 'winner' : '' }}">₹{{ card1.renewal_fees_format }}</div>
+                <div class="cc-comp-row-val {{ comparison.renewal_fee2_wins ? 'winner' : '' }}">₹{{ card2.renewal_fees_format }}</div>
+            </div>
+            {% if card1.network or card2.network %}
+            <div class="cc-comp-row">
+                <div class="cc-comp-row-label">{{ credit_card_page.network ?? 'Network' }}</div>
+                <div class="cc-comp-row-val">{{ card1.network }}</div>
+                <div class="cc-comp-row-val">{{ card2.network }}</div>
+            </div>
+            {% endif %}
+            {% if card1.rating or card2.rating %}
+            <div class="cc-comp-row">
+                <div class="cc-comp-row-label">{{ credit_card_page.editor_review ?? "Editor's rating" }}</div>
+                <div class="cc-comp-row-val {{ comparison.rating1_wins ? 'winner' : '' }}">
+                    {% if card1.rating %}<span class="cc-star-icon">★</span> {{ card1.rating }}{% else %}—{% endif %}
+                </div>
+                <div class="cc-comp-row-val {{ comparison.rating2_wins ? 'winner' : '' }}">
+                    {% if card2.rating %}<span class="cc-star-icon">★</span> {{ card2.rating }}{% else %}—{% endif %}
+                </div>
+            </div>
+            {% endif %}
+            {% if card1.lounge or card2.lounge %}
+            <div class="cc-comp-row">
+                <div class="cc-comp-row-label">{{ credit_card_page.free_lounge_access ?? 'Lounge access' }}</div>
+                <div class="cc-comp-row-val">{{ card1.lounge ?: '—' }}</div>
+                <div class="cc-comp-row-val">{{ card2.lounge ?: '—' }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        {# Features side by side #}
+        {% if card1.features or card2.features %}
+        <div class="cc-comp-section" id="section-features">
+            <div class="cc-comp-section-title">{{ credit_card_page.features ?? 'Key Features' }}</div>
+            <div class="cc-comp-content-grid">
+                <div>
+                    <div class="cc-comp-content-col-title">{{ card1.title }}</div>
+                    <div class="cc-comp-content-col-body">{{ card1.features | raw }}</div>
+                </div>
+                <div>
+                    <div class="cc-comp-content-col-title">{{ card2.title }}</div>
+                    <div class="cc-comp-content-col-body">{{ card2.features | raw }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {# Review side by side #}
+        {% if card1.review or card2.review %}
+        <div class="cc-comp-section" id="section-review">
+            <div class="cc-comp-section-title">{{ credit_card_page.editor_review ?? "Editor's Review" }}</div>
+            <div class="cc-comp-content-grid">
+                <div>
+                    <div class="cc-comp-content-col-title">{{ card1.title }}</div>
+                    <div class="cc-comp-content-col-body">{{ card1.review | raw }}</div>
+                </div>
+                <div>
+                    <div class="cc-comp-content-col-title">{{ card2.title }}</div>
+                    <div class="cc-comp-content-col-body">{{ card2.review | raw }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>{# /.cc-comp-wrap #}
+
+    {# ── Similar comparisons for card 1 ── #}
+    {% if similar|length > 0 %}
+    <div class="cc-similar">
+        <h2 class="cc-similar-title">{{ heading1 }}</h2>
+        <div class="cc-sim-grid">
+            {% for item in similar %}
+            <a href="{{ item.compare_url }}" class="cc-sim-card">
+                <div class="cc-sim-img-wrap">
+                    <img src="{{ item.image }}" alt="{{ item.title }}"
+                         class="cc-sim-img" loading="lazy" decoding="async">
+                </div>
+                <div class="cc-sim-name">{{ card1.title|split(' ')|first }} vs {{ item.title }}</div>
+                {% if item.bank_title is defined %}<div class="cc-sim-bank">{{ item.bank_title }}</div>{% endif %}
+                {% if item.rating is defined and item.rating %}
+                <div class="cc-sim-rating"><span class="cc-star-icon">★</span> {{ item.rating }}</div>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {# ── Similar comparisons for card 2 ── #}
+    {% if similar1|length > 0 %}
+    <div class="cc-similar">
+        <h2 class="cc-similar-title">{{ heading2 }}</h2>
+        <div class="cc-sim-grid">
+            {% for item in similar1 %}
+            <a href="{{ item.compare_url }}" class="cc-sim-card">
+                <div class="cc-sim-img-wrap">
+                    <img src="{{ item.image }}" alt="{{ item.title }}"
+                         class="cc-sim-img" loading="lazy" decoding="async">
+                </div>
+                <div class="cc-sim-name">{{ card2.title|split(' ')|first }} vs {{ item.title }}</div>
+                {% if item.bank_title is defined %}<div class="cc-sim-bank">{{ item.bank_title }}</div>{% endif %}
+                {% if item.rating is defined and item.rating %}
+                <div class="cc-sim-rating"><span class="cc-star-icon">★</span> {{ item.rating }}</div>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {# ── Mobile sticky bar — Apply for each card ── #}
+    <div class="cc-comp-mobile-bar">
+        <a href="{{ card1.apply_link }}" class="cc-apply-btn" rel="noopener" target="_blank"
+           onclick="gtag('event', 'apply_click', {'event_category': 'credit_card', 'event_label': '{{ card1.title }}'});">
+            {{ credit_card_page.apply_now ?? 'Apply Now' }}
+            <span class="cc-comp-mobile-bar-label">{{ card1.bank.title }}</span>
+        </a>
+        <a href="{{ card2.apply_link }}" class="cc-apply-btn" rel="noopener" target="_blank"
+           onclick="gtag('event', 'apply_click', {'event_category': 'credit_card', 'event_label': '{{ card2.title }}'});">
+            {{ credit_card_page.apply_now ?? 'Apply Now' }}
+            <span class="cc-comp-mobile-bar-label">{{ card2.bank.title }}</span>
+        </a>
+    </div>
+
+</div>{# /.cc-page #}
+{% endblock %}
+
+{% block footerjsblock %}
+<script>
+(function () {
+    const tabs     = document.querySelectorAll('.cc-mini-tab');
+    const sections = document.querySelectorAll('#section-overview, #section-fees, #section-features, #section-review');
+    if (!tabs.length || !sections.length) return;
+
+    const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                tabs.forEach(t => t.classList.remove('active'));
+                const match = document.querySelector(`.cc-mini-tab[href="#${e.target.id}"]`);
+                if (match) {
+                    match.classList.add('active');
+                    match.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+                }
+            }
+        });
+    }, { rootMargin: '-15% 0px -75% 0px' });
+
+    sections.forEach(s => { if (s.id) io.observe(s); });
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+})();
+</script>
+{% endblock %}
